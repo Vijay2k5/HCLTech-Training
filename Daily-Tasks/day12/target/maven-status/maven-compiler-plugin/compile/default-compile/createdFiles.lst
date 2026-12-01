@@ -1,0 +1,12 @@
+com\hcltech\a1\exception\DomainRuleException.class
+com\hcltech\a1\repository\CrudRepository.class
+com\hcltech\a1\MainApp.class
+com\hcltech\a1\model\Item.class
+com\hcltech\a1\AppConstants.class
+com\hcltech\a1\model\BaseEntity.class
+com\hcltech\a1\policy\FeePolicy.class
+com\hcltech\a1\repository\InMemoryRepository.class
+com\hcltech\a1\exception\ValidationException.class
+com\hcltech\a1\policy\StandardFeePolicy.class
+com\hcltech\a1\service\CoreService.class
+com\hcltech\a1\model\AccountHolder.class
