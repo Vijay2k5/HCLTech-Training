@@ -1,0 +1,5 @@
+com\hcltech\generics\GenericToolkitApp.class
+com\hcltech\generics\TrackedResource.class
+com\hcltech\generics\Pair.class
+com\hcltech\generics\Box.class
+com\hcltech\generics\GenericUtils.class
