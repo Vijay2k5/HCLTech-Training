@@ -1,4 +1,4 @@
-﻿# Student Record Application
+﻿# HCLTech Student Record Portal (Feature Edition)
 A Modern Java console application for managing student records, filtering passing scores, and generating grade reports.
 
 ## Features
