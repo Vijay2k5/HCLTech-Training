@@ -1,4 +1,4 @@
-﻿# Student Record Application
+﻿# Student Record Management System (Main Edition)
 A Modern Java console application for managing student records, filtering passing scores, and generating grade reports.
 
 ## Features
