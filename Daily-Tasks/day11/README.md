@@ -1,7 +1,41 @@
-#,AI-Generated Defect Category,What Copilot Generated Initially,Why It Is a Bug / Risk,How It Was Fixed
-1,Collection Choice,Stored students in private List<Student> students = new ArrayList<>();,Lookup by roll number required O(n) linear scan and allowed duplicate roll numbers.,"Switched to Map<String, Student> (LinkedHashMap) with containsKey() guard."
-2,Leaked Internal Reference,public List<String> getEnrolledCourses() { return enrolledCourses; },"Callers could call student.getEnrolledCourses().clear(), bypassing validation.",Returned Collections.unmodifiableList(enrolledCourses) and copied input list in constructor.
-3,Broken equals/hashCode,Included mutable gpa and enrolledCourses in equals() and hashCode(),"Updating a student's GPA changes its hashCode(), breaking HashMap/HashSet lookups.",Restricted equals() and hashCode() strictly to immutable rollNumber.
-4,Null Handling,findByRollNumber() returned null when absent; registerStudent(null) threw unguarded NPE,Causes downstream NullPointerException in callers expecting a Student object.,Changed return type to Optional<Student> and added Objects.requireNonNull().
-5,Swallowed Exception,try { ... } catch (Exception e) { e.printStackTrace(); } in enrollment,Silently hides invalid course codes or missing student IDs from callers.,Removed try-catch swallow; threw explicit IllegalArgumentException.
-6,Boundary & Mutation Bug in getTopPerformers(n),"Sorted this.students in-place and called subList(0, n) directly",Mutated service order and threw IndexOutOfBoundsException when n > size.,"Cloned values into a local ArrayList before sorting and clamped with Math.min(limit, copy.size())."
+# Day 11: AI Integration (Core Java) — Prompt & Review Drill
+
+**Sprint:** Week 2 · Sprint 1 · Module 1  
+**Git Commit:** `day-11: ai-integration-core-java`  
+**Done When:** ≥ 5 genuine AI-generated defects identified, documented, and fixed with zero unchecked warnings.
+
+---
+
+## Overview
+
+This Maven project (`com.hcltech.aidrill`) practices structured prompt engineering and critical code auditing on AI-generated Core Java classes (`Student` and `StudentService`). It contrasts vague vs. specific prompting and applies a systematic 6-point OOP review checklist (encapsulation, defensive collection copies, `equals`/`hashCode` contracts, null safety, collection selection, and exception handling).
+
+---
+
+## Key Concepts Covered
+
+- **Specific vs. Vague Prompts:** Constraining field visibility, validation rules, defensive return types, and business-key equality directly in the prompt to reduce boilerplate defects.
+- **6-Point AI Code Review Checklist:**
+  1. **Collection Selection:** Replacing linear $O(n)$ `ArrayList` scans with `Map<String, Student>` (`LinkedHashMap`) for $O(1)$ ID lookups and duplicate prevention.
+  2. **Encapsulation & Defensive Copies:** Wrapping internal lists in `Collections.unmodifiableList(...)` and copying input collections in constructors.
+  3. **`equals` & `hashCode` Contract:** Restricting equality strictly to immutable business keys (`rollNumber`) instead of mutable fields (`gpa`, `enrolledCourses`).
+  4. **Null Safety:** Returning `Optional<Student>` instead of `null` and validating parameters with `Objects.requireNonNull()`.
+  5. **Exception Propagation:** Replacing empty/swallowed `catch (Exception e)` blocks with explicit domain exceptions (`IllegalArgumentException` / `IllegalStateException`).
+  6. **Boundary & In-Place Mutation Guards:** Cloning internal collections before sorting and clamping pagination limits with `Math.min(limit, copy.size())`.
+
+---
+
+## Project Structure
+
+```text
+ai-review-drill/
+├── pom.xml
+├── README.md
+├── AI_REVIEW_REPORT.md
+└── src/
+    └── main/
+        └── java/
+            └── com/hcltech/aidrill/
+                ├── Student.java
+                ├── StudentService.java
+                └── DrillApp.java
