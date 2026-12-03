@@ -1,0 +1,18 @@
+# Compiled Java class files & archives
+*.class
+*.jar
+*.war
+*.ear
+
+# Maven build directory
+target/
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+EOF
