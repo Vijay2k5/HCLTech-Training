@@ -76,7 +76,7 @@ public class ModernJavaStudentReport {
         System.out.println(output);
     }
 
-    // 3. Switch expression mapping marks to letter grades (Java 14+)
+    // 3. Switch expression mapping marks to letter grades
     public static String mapMarksToGrade(double marks) {
         int gradeBucket = (int) marks / 10;
         return switch (gradeBucket) {
