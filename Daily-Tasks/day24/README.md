@@ -1,4 +1,4 @@
-# Day 24: Assessment 2 — SQL Checkpoint
+# Day 24: SQL Checkpoint
 
 ---
 
