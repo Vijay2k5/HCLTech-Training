@@ -1,0 +1,8 @@
+server:
+  port: 8081
+
+app:
+  platform:
+    environment-label: PRODUCTION
+    max-concurrent-jobs: 100
+    support-email: prod-ops@hcllab.com

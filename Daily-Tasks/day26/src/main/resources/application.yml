@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: hcl-spring-boot-lab
+  profiles:
+    active: dev
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,conditions,env
+  endpoint:
+    health:
+      show-details: always
+
+app:
+  platform:
+    environment-label: DEFAULT
+    max-concurrent-jobs: 5
+    support-email: support@hcllab.internal
