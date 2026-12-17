@@ -1,0 +1,41 @@
+USE parking_auth_db;
+
+INSERT IGNORE INTO app_user (id, full_name, email, password_hash, role, phone) VALUES
+(1, 'Arjun Admin', 'admin@smartpark.in', '$2a$10$dummyhashadmin000000000000000000000000000000', 'ROLE_ADMIN', '9840010001'),
+(2, 'Karthik Operator', 'karthik.op@smartpark.in', '$2a$10$dummyhashop000000000000000000000000000000000', 'ROLE_OPERATOR', '9840010002'),
+(3, 'Meera Operator', 'meera.op@smartpark.in', '$2a$10$dummyhashop000000000000000000000000000000000', 'ROLE_OPERATOR', '9840010003'),
+(4, 'Suresh Operator', 'suresh.op@smartpark.in', '$2a$10$dummyhashop000000000000000000000000000000000', 'ROLE_OPERATOR', '9840010004'),
+(5, 'Vijayaragavan R', 'vijay@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010005'),
+(6, 'Priya Nair', 'priya@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010006'),
+(7, 'Rahul Sharma', 'rahul@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010007'),
+(8, 'Ananya Iyer', 'ananya@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010008'),
+(9, 'Vikram Seth', 'vikram@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010009'),
+(10, 'Deepa Krishnan', 'deepa@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010010'),
+(11, 'Manoj Kumar', 'manoj@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010011'),
+(12, 'Sneha Reddy', 'sneha@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010012'),
+(13, 'Gokul Raj', 'gokul@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010013'),
+(14, 'Divya Menon', 'divya@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010014'),
+(15, 'Harish Babu', 'harish@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010015'),
+(16, 'Nandini Rao', 'nandini@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010016'),
+(17, 'Prakash Verma', 'prakash@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010017'),
+(18, 'Kavya Das', 'kavya@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010018'),
+(19, 'Rohan Joshi', 'rohan@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010019'),
+(20, 'Swathi Pillai', 'swathi@driver.in', '$2a$10$dummyhashdrv00000000000000000000000000000000', 'ROLE_DRIVER', '9840010020');
+
+INSERT IGNORE INTO vehicle (id, user_id, plate_number, vehicle_category, model) VALUES
+(1, 5, 'TN67AB1234', 'CAR', 'Hyundai Creta'),
+(2, 5, 'TN67EV9999', 'EV', 'Tata Nexon EV'),
+(3, 6, 'TN01CD4567', 'CAR', 'Honda City'),
+(4, 7, 'KA05EF8910', 'BIKE', 'Royal Enfield Classic 350'),
+(5, 8, 'TN09GH1122', 'EV', 'MG ZS EV'),
+(6, 9, 'TN22IJ3344', 'CAR', 'Maruti Swift'),
+(7, 10, 'TN10KL5566', 'BIKE', 'Yamaha R15'),
+(8, 11, 'TN07MN7788', 'CAR', 'Kia Seltos'),
+(9, 12, 'KA01OP9900', 'EV', 'Mahindra XUV400'),
+(10, 13, 'TN58QR1212', 'BIKE', 'TVS Apache RTR'),
+(11, 14, 'TN37ST3434', 'CAR', 'Toyota Innova'),
+(12, 15, 'TN11UV5656', 'CAR', 'Volkswagen Virtus'),
+(13, 16, 'TN04WX7878', 'EV', 'BYD Atto 3'),
+(14, 17, 'TN18YZ9090', 'BIKE', 'Honda CB350'),
+(15, 18, 'TN45AA2323', 'CAR', 'Skoda Slavia'),
+(16, 19, 'TN60BB4545', 'CAR', 'Tata Harrier');
