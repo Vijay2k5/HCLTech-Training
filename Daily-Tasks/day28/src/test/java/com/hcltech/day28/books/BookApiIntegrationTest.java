@@ -119,6 +119,17 @@ class BookApiIntegrationTest {
                 .andExpect(jsonPath("$.detail").value("Book not found: 1"));
     }
 
+    @Test
+    void openApiSpecificationIsAvailable() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().string(containsString("/api/v1/books/{id}")));
+
+        mockMvc.perform(get("/swagger-ui/index.html"))
+                .andExpect(status().isOk());
+    }
+
     private String bookJson(String isbn, String title, String author, String category, boolean available) {
         return """
                 {

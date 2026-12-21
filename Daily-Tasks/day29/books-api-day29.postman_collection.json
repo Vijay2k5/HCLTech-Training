@@ -1,0 +1,236 @@
+{
+  "info": {
+    "_postman_id": "383bd129-52a0-4797-a786-59def8c180de",
+    "name": "Day 29 - Books API",
+    "description": "JSON/XML content negotiation, PATCH, nested author books, and CRUD checks. Run requests in order; Create Book sets bookId and authorId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Book - 201 Created",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"{{testIsbn}}\",\n  \"title\": \"The Left Hand of Darkness\",\n  \"author\": \"Ursula K. Le Guin\",\n  \"category\": \"Science Fiction\",\n  \"available\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/books"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.collectionVariables.set('testIsbn', '978' + Date.now().toString().slice(-10));"]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 201 with a Location header', function () { pm.response.to.have.status(201); pm.expect(pm.response.headers.get('Location')).to.match(/\\/api\\/v1\\/books\\/\\d+$/); });",
+              "const book = pm.response.json();",
+              "pm.collectionVariables.set('bookId', book.id);",
+              "pm.collectionVariables.set('authorId', book.authorId);",
+              "pm.test('includes its numeric authorId', function () { pm.expect(book.authorId).to.be.a('number'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Books - JSON",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/books"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('returns a JSON array containing the new book', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); pm.expect(pm.response.json().some(book => String(book.id) === pm.collectionVariables.get('bookId'))).to.eql(true); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Search Books - author + category + availability",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/books?author=ursula&category=Science%20Fiction&available=true"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('returns matching books', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().length).to.be.greaterThan(0); pm.response.json().forEach(book => { pm.expect(book.author.toLowerCase()).to.include('ursula'); pm.expect(book.category).to.eql('Science Fiction'); pm.expect(book.available).to.eql(true); }); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Get Book - JSON",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('returns the requested book as JSON', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get('bookId')); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Get Book - XML",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/xml" }],
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('returns the requested book as XML', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'); pm.expect(pm.response.text()).to.include('<title>The Left Hand of Darkness</title>'); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Get Author Books - nested resource",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/authors/{{authorId}}/books"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('returns books belonging to the author', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().length).to.be.greaterThan(0); pm.response.json().forEach(book => pm.expect(String(book.authorId)).to.eql(pm.collectionVariables.get('authorId'))); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Patch Book - partial update and null ignored",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"The Left Hand of Darkness - Revised\",\n  \"author\": null\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('updates only the supplied non-null title', function () { const book = pm.response.json(); pm.response.to.have.status(200); pm.expect(book.title).to.eql('The Left Hand of Darkness - Revised'); pm.expect(book.author).to.eql('Ursula K. Le Guin'); pm.expect(book.isbn).to.eql(pm.collectionVariables.get('testIsbn').toUpperCase()); pm.expect(book.available).to.eql(true); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Get Updated Author Books - XML",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/xml" }],
+        "url": "{{baseUrl}}/api/v1/authors/{{authorId}}/books"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('nested resource supports XML', function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'); pm.expect(pm.response.text()).to.include('The Left Hand of Darkness - Revised'); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Replace Book - PUT",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"{{testIsbn}}\",\n  \"title\": \"The Left Hand of Darkness (Full Replacement)\",\n  \"author\": \"Ursula K. Le Guin\",\n  \"category\": \"Science Fiction\",\n  \"available\": false\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('replaces the full representation', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().title).to.eql('The Left Hand of Darkness (Full Replacement)'); pm.expect(pm.response.json().available).to.eql(false); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "Delete Book - 204 No Content",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('returns 204 with no body', function () { pm.response.to.have.status(204); pm.expect(pm.response.text()).to.eql(''); });"]
+        }
+      }]
+    },
+    {
+      "name": "Verify Deleted Book - 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/books/{{bookId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('deleted book returns 404', function () { pm.response.to.have.status(404); });"]
+        }
+      }]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "bookId", "value": "", "type": "string" },
+    { "key": "authorId", "value": "", "type": "string" },
+    { "key": "testIsbn", "value": "", "type": "string" }
+  ]
+}

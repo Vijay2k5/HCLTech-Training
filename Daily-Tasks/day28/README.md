@@ -67,6 +67,10 @@ The API listens at `http://localhost:8080`. To run the automated tests:
 mvn test
 ```
 
+## Swagger UI
+
+The interactive OpenAPI documentation is available at `http://localhost:8080/swagger-ui/index.html`, with the generated specification at `http://localhost:8080/v3/api-docs`.
+
 ## Test with Postman
 
 1. Start the application.
