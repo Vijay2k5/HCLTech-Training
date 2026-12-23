@@ -1,0 +1,1066 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Books API",
+    "description": "Versioned Books API with validation, JSON/XML responses, and RFC 7807 errors.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same origin as the running Books API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authors",
+      "description": "Retrieve books associated with an author."
+    },
+    {
+      "name": "Books",
+      "description": "Create, retrieve, search, update, and delete books."
+    }
+  ],
+  "paths": {
+    "/api/v1/books/{id}": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Get a book",
+        "description": "Returns one book by its numeric ID as JSON or XML.",
+        "operationId": "getBook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Book found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                },
+                "examples": {
+                  "Book JSON": {
+                    "description": "Book JSON",
+                    "value": {
+                      "id": 1,
+                      "authorId": 1,
+                      "isbn": "9780306406157",
+                      "title": "The Left Hand of Darkness",
+                      "author": "Ursula K. Le Guin",
+                      "category": "Science Fiction",
+                      "available": true
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "examples": {
+                  "Book XML": {
+                    "description": "Book XML",
+                    "value": "<book>\n  <id>1</id>\n  <authorId>1</authorId>\n  <isbn>9780306406157</isbn>\n  <title>The Left Hand of Darkness</title>\n  <author>Ursula K. Le Guin</author>\n  <category>Science Fiction</category>\n  <available>true</available>\n</book>\n"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Book ID must be numeric.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Invalid ID": {
+                    "description": "Invalid ID",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "Request parameter is invalid",
+                      "instance": "/api/v1/books/not-a-number",
+                      "errors": [
+                        {
+                          "field": "id",
+                          "message": "must have a valid value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Book does not exist.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Not found": {
+                    "description": "Not found",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Not Found",
+                      "status": 404,
+                      "detail": "Book not found: 42"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Replace a book",
+        "description": "Replaces all editable fields of the identified book.",
+        "operationId": "replaceBook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "description": "Complete replacement representation.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRequest"
+              },
+              "examples": {
+                "Replacement book": {
+                  "description": "Replacement book",
+                  "value": {
+                    "isbn": "9780306406157",
+                    "title": "The Left Hand of Darkness",
+                    "author": "Ursula K. Le Guin",
+                    "category": "Science Fiction",
+                    "available": true
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Book replaced.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                },
+                "examples": {
+                  "Updated book": {
+                    "description": "Updated book",
+                    "value": {
+                      "id": 1,
+                      "authorId": 1,
+                      "isbn": "9780306406157",
+                      "title": "The Left Hand of Darkness",
+                      "author": "Ursula K. Le Guin",
+                      "category": "Science Fiction",
+                      "available": true
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "examples": {
+                  "Updated book XML": {
+                    "description": "Updated book XML",
+                    "value": "<book>\n  <id>1</id>\n  <authorId>1</authorId>\n  <isbn>9780306406157</isbn>\n  <title>The Left Hand of Darkness</title>\n  <author>Ursula K. Le Guin</author>\n  <category>Science Fiction</category>\n  <available>true</available>\n</book>\n"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid replacement fields or malformed JSON.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Validation errors": {
+                    "description": "Validation errors",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "Request validation failed",
+                      "instance": "/api/v1/books",
+                      "errors": [
+                        {
+                          "field": "isbn",
+                          "message": "must be a valid ISBN-10 or ISBN-13"
+                        },
+                        {
+                          "field": "title",
+                          "message": "must not be blank"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Book does not exist.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Not found": {
+                    "description": "Not found",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Not Found",
+                      "status": 404,
+                      "detail": "Book not found: 42"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ISBN is already used by another book.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Duplicate ISBN": {
+                    "description": "Duplicate ISBN",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Conflict",
+                      "status": 409,
+                      "detail": "A book with ISBN 9780306406157 already exists."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Delete a book",
+        "description": "Deletes the identified book and returns no content.",
+        "operationId": "deleteBook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Book deleted."
+          },
+          "400": {
+            "description": "Book ID must be numeric.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Invalid ID": {
+                    "description": "Invalid ID",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "Request parameter is invalid",
+                      "instance": "/api/v1/books/not-a-number",
+                      "errors": [
+                        {
+                          "field": "id",
+                          "message": "must have a valid value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Book does not exist.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Not found": {
+                    "description": "Not found",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Not Found",
+                      "status": 404,
+                      "detail": "Book not found: 42"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Partially update a book",
+        "description": "Updates only fields with non-null values; omitted and null fields remain unchanged.",
+        "operationId": "patchBook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "description": "Partial book representation.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookPatchRequest"
+              },
+              "examples": {
+                "Partial update": {
+                  "description": "Partial update",
+                  "value": {
+                    "title": "The Left Hand of Darkness (Revised)",
+                    "available": false
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Book partially updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                },
+                "examples": {
+                  "Patched book": {
+                    "description": "Patched book",
+                    "value": {
+                      "id": 1,
+                      "authorId": 1,
+                      "isbn": "9780306406157",
+                      "title": "The Left Hand of Darkness",
+                      "author": "Ursula K. Le Guin",
+                      "category": "Science Fiction",
+                      "available": true
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "examples": {
+                  "Patched book XML": {
+                    "description": "Patched book XML",
+                    "value": "<book>\n  <id>1</id>\n  <authorId>1</authorId>\n  <isbn>9780306406157</isbn>\n  <title>The Left Hand of Darkness</title>\n  <author>Ursula K. Le Guin</author>\n  <category>Science Fiction</category>\n  <available>true</available>\n</book>\n"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid supplied fields or malformed JSON.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Validation errors": {
+                    "description": "Validation errors",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "Request validation failed",
+                      "instance": "/api/v1/books",
+                      "errors": [
+                        {
+                          "field": "isbn",
+                          "message": "must be a valid ISBN-10 or ISBN-13"
+                        },
+                        {
+                          "field": "title",
+                          "message": "must not be blank"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Book does not exist.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Not found": {
+                    "description": "Not found",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Not Found",
+                      "status": 404,
+                      "detail": "Book not found: 42"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ISBN is already used by another book.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Duplicate ISBN": {
+                    "description": "Duplicate ISBN",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Conflict",
+                      "status": 409,
+                      "detail": "A book with ISBN 9780306406157 already exists."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Search books",
+        "description": "Returns all books, optionally filtered by author, category, and availability.",
+        "operationId": "searchBooks",
+        "parameters": [
+          {
+            "name": "author",
+            "in": "query",
+            "description": "Case-insensitive author substring.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ursula"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Case-insensitive exact category.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Science Fiction"
+          },
+          {
+            "name": "available",
+            "in": "query",
+            "description": "Filter by availability.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching books.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Book"
+                  }
+                },
+                "examples": {
+                  "JSON books": {
+                    "description": "JSON books",
+                    "value": [
+                      {
+                        "id": 1,
+                        "authorId": 1,
+                        "isbn": "9780306406157",
+                        "title": "The Left Hand of Darkness",
+                        "author": "Ursula K. Le Guin",
+                        "category": "Science Fiction",
+                        "available": true
+                      }
+                    ]
+                  }
+                }
+              },
+              "application/xml": {
+                "examples": {
+                  "XML books": {
+                    "description": "XML books",
+                    "value": "<List>\n  <item>\n    <id>1</id>\n    <authorId>1</authorId>\n    <isbn>9780306406157</isbn>\n    <title>The Left Hand of Darkness</title>\n    <author>Ursula K. Le Guin</author>\n    <category>Science Fiction</category>\n    <available>true</available>\n  </item>\n</List>\n"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid availability filter.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Invalid filter": {
+                    "description": "Invalid filter",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "Request parameter is invalid",
+                      "instance": "/api/v1/books",
+                      "errors": [
+                        {
+                          "field": "available",
+                          "message": "must have a valid value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Create a book",
+        "description": "Creates a book and returns its representation. ISBN-10 and ISBN-13 check digits are validated.",
+        "operationId": "createBook",
+        "requestBody": {
+          "description": "Complete book representation.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRequest"
+              },
+              "examples": {
+                "New book": {
+                  "description": "New book",
+                  "value": {
+                    "isbn": "9780306406157",
+                    "title": "The Left Hand of Darkness",
+                    "author": "Ursula K. Le Guin",
+                    "category": "Science Fiction",
+                    "available": true
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Book created.",
+            "headers": {
+              "Location": {
+                "description": "URI of the created book.",
+                "style": "simple",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/v1/books/1"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                },
+                "examples": {
+                  "Created book": {
+                    "description": "Created book",
+                    "value": {
+                      "id": 1,
+                      "authorId": 1,
+                      "isbn": "9780306406157",
+                      "title": "The Left Hand of Darkness",
+                      "author": "Ursula K. Le Guin",
+                      "category": "Science Fiction",
+                      "available": true
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "examples": {
+                  "Created book XML": {
+                    "description": "Created book XML",
+                    "value": "<book>\n  <id>1</id>\n  <authorId>1</authorId>\n  <isbn>9780306406157</isbn>\n  <title>The Left Hand of Darkness</title>\n  <author>Ursula K. Le Guin</author>\n  <category>Science Fiction</category>\n  <available>true</available>\n</book>\n"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid book fields or malformed JSON.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Field validation": {
+                    "description": "Field validation",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "Request validation failed",
+                      "instance": "/api/v1/books",
+                      "errors": [
+                        {
+                          "field": "isbn",
+                          "message": "must be a valid ISBN-10 or ISBN-13"
+                        },
+                        {
+                          "field": "title",
+                          "message": "must not be blank"
+                        }
+                      ]
+                    }
+                  },
+                  "Malformed JSON": {
+                    "description": "Malformed JSON",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "Request body is malformed or contains an invalid value",
+                      "instance": "/api/v1/books",
+                      "errors": [
+                        {
+                          "field": "requestBody",
+                          "message": "must be valid JSON with correctly typed values"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ISBN is already used by another book.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Duplicate ISBN": {
+                    "description": "Duplicate ISBN",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Conflict",
+                      "status": 409,
+                      "detail": "A book with ISBN 9780306406157 already exists."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/authors/{authorId}/books": {
+      "get": {
+        "tags": [
+          "Authors"
+        ],
+        "summary": "List books by author",
+        "description": "Returns all books associated with an author ID in JSON or XML.",
+        "operationId": "getBooksByAuthor",
+        "parameters": [
+          {
+            "name": "authorId",
+            "in": "path",
+            "description": "Author ID from a book representation.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Books associated with the author.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Book"
+                  }
+                },
+                "examples": {
+                  "Author books JSON": {
+                    "description": "Author books JSON",
+                    "value": [
+                      {
+                        "id": 1,
+                        "authorId": 1,
+                        "isbn": "9780306406157",
+                        "title": "The Left Hand of Darkness",
+                        "author": "Ursula K. Le Guin",
+                        "category": "Science Fiction",
+                        "available": true
+                      }
+                    ]
+                  }
+                }
+              },
+              "application/xml": {
+                "examples": {
+                  "Author books XML": {
+                    "description": "Author books XML",
+                    "value": "<List>\n  <item>\n    <id>1</id>\n    <authorId>1</authorId>\n    <isbn>9780306406157</isbn>\n    <title>The Left Hand of Darkness</title>\n    <author>Ursula K. Le Guin</author>\n    <category>Science Fiction</category>\n    <available>true</available>\n  </item>\n</List>\n"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Author ID must be numeric.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Invalid author ID": {
+                    "description": "Invalid author ID",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Validation failed",
+                      "status": 400,
+                      "detail": "Request parameter is invalid",
+                      "instance": "/api/v1/authors/not-a-number/books",
+                      "errors": [
+                        {
+                          "field": "authorId",
+                          "message": "must have a valid value"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Author does not exist.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "Author not found": {
+                    "description": "Author not found",
+                    "value": {
+                      "type": "about:blank",
+                      "title": "Not Found",
+                      "status": 404,
+                      "detail": "Author not found: 42"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BookRequest": {
+        "required": [
+          "author",
+          "available",
+          "category",
+          "isbn",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "isbn": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string",
+            "description": "ISBN-10 or ISBN-13 with a valid check digit.",
+            "example": "9780306406157"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string",
+            "description": "Book title.",
+            "example": "The Left Hand of Darkness"
+          },
+          "author": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string",
+            "description": "Author display name.",
+            "example": "Ursula K. Le Guin"
+          },
+          "category": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string",
+            "description": "Book category.",
+            "example": "Science Fiction"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether the book is available.",
+            "example": true
+          }
+        }
+      },
+      "FieldErrorDetail": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Name of the invalid request field.",
+            "example": "isbn"
+          },
+          "message": {
+            "type": "string",
+            "description": "Validation constraint that was not satisfied.",
+            "example": "must be a valid ISBN-10 or ISBN-13"
+          }
+        },
+        "description": "A single request field validation failure."
+      },
+      "ProblemDetail": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "URI reference identifying the problem type.",
+            "example": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "description": "Short, human-readable summary.",
+            "example": "Validation failed"
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code.",
+            "format": "int32",
+            "example": 400
+          },
+          "detail": {
+            "type": "string",
+            "description": "Human-readable explanation specific to this occurrence.",
+            "example": "Request validation failed"
+          },
+          "instance": {
+            "type": "string",
+            "description": "URI reference identifying this occurrence.",
+            "example": "/api/v1/books"
+          },
+          "errors": {
+            "type": "array",
+            "description": "Validation failures keyed by request field.",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorDetail"
+            }
+          }
+        },
+        "description": "RFC 7807 error response with optional validation field errors."
+      },
+      "Book": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique book ID.",
+            "format": "int64",
+            "example": 1
+          },
+          "authorId": {
+            "type": "integer",
+            "description": "Author ID used by the nested author-books resource.",
+            "format": "int64",
+            "example": 1
+          },
+          "isbn": {
+            "type": "string",
+            "description": "ISBN-10 or ISBN-13.",
+            "example": "9780306406157"
+          },
+          "title": {
+            "type": "string",
+            "description": "Book title.",
+            "example": "The Left Hand of Darkness"
+          },
+          "author": {
+            "type": "string",
+            "description": "Author display name.",
+            "example": "Ursula K. Le Guin"
+          },
+          "category": {
+            "type": "string",
+            "description": "Book category.",
+            "example": "Science Fiction"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether the book is available.",
+            "example": true
+          }
+        },
+        "description": "Book representation returned by the API."
+      },
+      "BookPatchRequest": {
+        "type": "object",
+        "properties": {
+          "isbn": {
+            "maxLength": 20,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "Optional ISBN replacement; must have a valid ISBN-10 or ISBN-13 check digit.",
+            "nullable": true,
+            "example": "9780306406157"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "Optional replacement title.",
+            "nullable": true,
+            "example": "The Left Hand of Darkness (Revised)"
+          },
+          "author": {
+            "maxLength": 120,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "Optional replacement author.",
+            "nullable": true,
+            "example": "Ursula K. Le Guin"
+          },
+          "category": {
+            "maxLength": 80,
+            "minLength": 0,
+            "pattern": ".*\\S.*",
+            "type": "string",
+            "description": "Optional replacement category.",
+            "nullable": true,
+            "example": "Science Fiction"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Optional availability replacement.",
+            "nullable": true,
+            "example": false
+          }
+        }
+      }
+    }
+  }
+}
