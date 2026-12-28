@@ -1,0 +1,32 @@
+{
+  "invalidBook": {
+    "type": "about:blank",
+    "title": "Validation failed",
+    "status": 400,
+    "detail": "Request validation failed",
+    "instance": "/api/v1/books",
+    "errors": [
+      {
+        "field": "isbn",
+        "message": "must be a valid ISBN-10 or ISBN-13"
+      },
+      {
+        "field": "title",
+        "message": "must not be blank"
+      }
+    ]
+  },
+  "malformedJson": {
+    "type": "about:blank",
+    "title": "Validation failed",
+    "status": 400,
+    "detail": "Request body is malformed or contains an invalid value",
+    "instance": "/api/v1/books",
+    "errors": [
+      {
+        "field": "requestBody",
+        "message": "must be valid JSON with correctly typed values"
+      }
+    ]
+  }
+}
